@@ -2,47 +2,60 @@ package com.agon.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Light theme colors
-val PrimaryLight = Color(0xFFB71C1C) // Deep Red
-val SecondaryLight = Color(0xFFF57F17) // Bold Yellow/Orange
-val TertiaryLight = Color(0xFF0D47A1) // Deep Blue
-val BackgroundLight = Color(0xFFF5F6FA)
-val SurfaceLight = Color(0xFFFFFFFF)
-val OnPrimaryLight = Color(0xFFFFFFFF)
-val OnSecondaryLight = Color(0xFFFFFFFF)
-val OnBackgroundLight = Color(0xFF1A1A1A)
-val OnSurfaceLight = Color(0xFF1A1A1A)
+// ── S Khan industrial command-center palette ─────────────────────────
+// Dark theme (primary experience)
+val SkAmber = Color(0xFFFFB300)
+val SkOnAmber = Color(0xFF251A00)
+val SkAmberContainer = Color(0xFF3D2E00)
+val SkOnAmberContainer = Color(0xFFFFDEA6)
 
-// Dark theme colors
-val PrimaryDark = Color(0xFFE53935) // Vivid Red
-val SecondaryDark = Color(0xFFFFB300) // Vivid Amber
-val TertiaryDark = Color(0xFF1976D2) // Vivid Blue
-val BackgroundDark = Color(0xFF0A0E17) // Command Center Dark Blue/Black
-val SurfaceDark = Color(0xFF151A24) // Slightly lighter dark
-val OnPrimaryDark = Color(0xFFFFFFFF)
-val OnSecondaryDark = Color(0xFF000000)
-val OnBackgroundDark = Color(0xFFE0E0E0)
-val OnSurfaceDark = Color(0xFFE0E0E0)
+val SkCoal = Color(0xFF0C1015)
+val SkSteel = Color(0xFF131922)
+val SkSteelRaised = Color(0xFF1B232E)
+val SkSteelHigh = Color(0xFF232E3C)
+val SkLine = Color(0xFF2C3745)
+val SkTextDim = Color(0xFF94A2B1)
+val SkOnDark = Color(0xFFE8EDF3)
 
-// Status Colors
-val StatusMoving = Color(0xFF4CAF50)
-val StatusIdle = Color(0xFFFFC107)
-val StatusCharging = Color(0xFF2196F3)
-val StatusAlert = Color(0xFFF44336)
-val StatusOffline = Color(0xFF6B7280)
+val SkSteelBlue = Color(0xFF8FB4D6)
+val SkOnSteelBlue = Color(0xFF0A2540)
+val SkSteelBlueContainer = Color(0xFF16324C)
+val SkOnSteelBlueContainer = Color(0xFFD6E6F7)
 
-// Vehicle Type Accent Colors
-val TypeBikeColor = Color(0xFFFFB300)
-val TypeCarColor = Color(0xFF42A5F5)
-val TypeEvColor = Color(0xFF00E5A0)
+val SkEvGreen = Color(0xFF3ADF9C)
+val SkOnEvGreen = Color(0xFF00391F)
+val SkEvGreenContainer = Color(0xFF0B4A33)
+val SkOnEvGreenContainer = Color(0xFFB8F5DC)
 
-// Severity Colors
-val SeverityCritical = Color(0xFFE53935)
-val SeverityWarning = Color(0xFFFFB300)
-val SeverityInfo = Color(0xFF42A5F5)
+val SkError = Color(0xFFFF6B60)
+val SkOnError = Color(0xFF3A0503)
+val SkErrorContainer = Color(0xFF4A1210)
+val SkOnErrorContainer = Color(0xFFFFDAD6)
 
-// Map Colors
-val MapGrid = Color(0xFF1D2431)
-val MapAvenue = Color(0xFF2A3245)
-val MapBackground = Color(0xFF0D1420)
-val RadarGreen = Color(0xFF00E676)
+// Light theme
+val SkAmberL = Color(0xFF7A5200)
+val SkOnAmberL = Color(0xFFFFFFFF)
+val SkAmberContainerL = Color(0xFFFFDEA6)
+val SkOnAmberContainerL = Color(0xFF271900)
+
+val SkBgL = Color(0xFFF7F5F0)
+val SkOnBgL = Color(0xFF191C20)
+val SkSurfaceL = Color(0xFFFFFFFF)
+val SkSurfaceVarL = Color(0xFFECEAE3)
+val SkOnSurfaceVarL = Color(0xFF4A4C52)
+val SkLineL = Color(0xFFD6D4CC)
+
+val SkSteelBlueL = Color(0xFF2C5878)
+val SkOnSteelBlueL = Color(0xFFFFFFFF)
+val SkSteelBlueContainerL = Color(0xFFD6E6F7)
+val SkOnSteelBlueContainerL = Color(0xFF0A2540)
+
+val SkEvGreenL = Color(0xFF146C43)
+val SkOnEvGreenL = Color(0xFFFFFFFF)
+val SkEvGreenContainerL = Color(0xFFD2F5E3)
+val SkOnEvGreenContainerL = Color(0xFF00381F)
+
+val SkErrorL = Color(0xFFBA1A1A)
+val SkOnErrorL = Color(0xFFFFFFFF)
+val SkErrorContainerL = Color(0xFFFFDAD6)
+val SkOnErrorContainerL = Color(0xFF410002)

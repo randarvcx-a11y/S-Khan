@@ -1,196 +1,214 @@
 package com.agon.app
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.QueryStats
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Badge
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.BuildCircle
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.PhoneInTalk
+import androidx.compose.material.icons.filled.PrecisionManufacturing
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.SpaceDashboard
+import androidx.compose.material.icons.outlined.LocalShipping
+import androidx.compose.material.icons.outlined.PrecisionManufacturing
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.SpaceDashboard
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.agon.app.ui.screens.AlertsScreen
+import androidx.navigation.navArgument
+import com.agon.app.data.Repository
+import com.agon.app.ui.screens.BookServiceScreen
 import com.agon.app.ui.screens.DashboardScreen
-import com.agon.app.ui.screens.DriversScreen
-import com.agon.app.ui.screens.FleetScreen
-import com.agon.app.ui.screens.LiveTrackingScreen
-import com.agon.app.ui.screens.SettingsScreen
+import com.agon.app.ui.screens.DispatchScreen
+import com.agon.app.ui.screens.LedgerScreen
+import com.agon.app.ui.screens.PartsScreen
 import com.agon.app.ui.theme.AgonAppTheme
-import com.agon.app.viewmodel.FleetViewModel
+import com.agon.app.viewmodel.CommandViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            AgonAppTheme(darkTheme = true) { // Force dark theme for Command Center look
+            AgonAppTheme {
                 MainApp()
             }
         }
     }
 }
 
-private data class NavDestination(val route: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
-
-private val destinations = listOf(
-    NavDestination("tracking", "Live", Icons.Default.Map),
-    NavDestination("fleet", "Fleet", Icons.Default.DirectionsCar),
-    NavDestination("alerts", "Alerts", Icons.Default.Warning),
-    NavDestination("drivers", "Drivers", Icons.Default.Groups),
-    NavDestination("analytics", "Stats", Icons.Default.QueryStats),
-)
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainApp() {
+    val vm: CommandViewModel = viewModel()
     val navController = rememberNavController()
-    val fleetViewModel: FleetViewModel = viewModel()
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-    val unacknowledged by fleetViewModel.unacknowledgedCount.collectAsStateWithLifecycle()
+    val snackState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+
+    LaunchedEffect(vm) {
+        vm.events.collect { message ->
+            snackState.showSnackbar(message)
+        }
+    }
+
+    val callHelpline: () -> Unit = {
+        try {
+            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse(Repository.HELPLINE_TEL)))
+        } catch (e: Exception) {
+            vm.notify("No dialer app found on this device")
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { BrandTitle(currentRoute) },
-                actions = {
-                    IconButton(onClick = {
-                        navController.navigate("alerts") { launchSingleTop = true }
-                    }) {
-                        BadgedBox(badge = {
-                            if (unacknowledged > 0) {
-                                Badge(containerColor = MaterialTheme.colorScheme.error) {
-                                    Text(unacknowledged.toString())
-                                }
-                            }
-                        }) {
-                            Icon(Icons.Default.Notifications, contentDescription = "Alerts")
-                        }
-                    }
-                    IconButton(onClick = {
-                        navController.navigate("settings") { launchSingleTop = true }
-                    }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
-                    }
+        snackbarHost = { SnackbarHost(snackState) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = callHelpline,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                icon = { Icon(Icons.Filled.PhoneInTalk, contentDescription = "Call helpline") },
+                text = {
+                    Text(
+                        "24/7 HELPLINE",
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.5.sp,
+                    )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
             )
         },
-        bottomBar = { BottomNav(navController, currentRoute) },
+        bottomBar = { SkBottomBar(navController) },
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = "tracking", // Prioritize Live Tracking
+            startDestination = "dashboard",
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable("tracking") { LiveTrackingScreen(fleetViewModel) }
-            composable("fleet") { FleetScreen(fleetViewModel) }
-            composable("alerts") { AlertsScreen(fleetViewModel) }
-            composable("drivers") { DriversScreen(fleetViewModel) }
-            composable("analytics") { DashboardScreen(fleetViewModel) }
-            composable("settings") { SettingsScreen() }
-        }
-    }
-}
-
-@Composable
-private fun BrandTitle(currentRoute: String?) {
-    val subtitle = when (currentRoute) {
-        "tracking" -> "LIVE TRACKING"
-        "fleet" -> "FLEET MANAGEMENT"
-        "alerts" -> "ALERTS & INCIDENTS"
-        "drivers" -> "DRIVER ROSTER"
-        "analytics" -> "ANALYTICS"
-        "settings" -> "ADMIN SETTINGS"
-        else -> "COMMAND CENTER"
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(30.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(MaterialTheme.colorScheme.primary),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("SK", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold)
-        }
-        Spacer(modifier = Modifier.width(10.dp))
-        androidx.compose.foundation.layout.Column {
-            Text("S KHAN ROADWAYS", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
-            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-@Composable
-fun BottomNav(navController: NavHostController, currentRoute: String?) {
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface
-    ) {
-        destinations.forEach { dest ->
-            NavigationBarItem(
-                icon = { Icon(dest.icon, contentDescription = dest.label) },
-                label = { Text(dest.label) },
-                selected = currentRoute == dest.route,
-                onClick = {
-                    navController.navigate(dest.route) {
-                        popUpTo("tracking") { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+            composable("dashboard") {
+                DashboardScreen(
+                    vm = vm,
+                    onEmergency = {
+                        navController.navigate("book?urgent=true") {
+                            popUpTo("dashboard")
+                            launchSingleTop = true
+                        }
+                    },
+                    onTrack = { navController.navTo("dispatch") },
+                    onCall = callHelpline,
                 )
-            )
+            }
+            composable("dispatch") { DispatchScreen(vm) }
+            composable(
+                route = "book",
+                arguments = listOf(navArgument("urgent") { type = NavType.BoolType; defaultValue = false }),
+            ) { backStack ->
+                BookServiceScreen(
+                    vm = vm,
+                    urgent = backStack.arguments?.getBoolean("urgent") ?: false,
+                    onTrack = { navController.navTo("dispatch") },
+                )
+            }
+            composable("parts") { PartsScreen(vm) }
+            composable("ledger") { LedgerScreen(vm) }
         }
     }
+}
+
+private fun NavHostController.navTo(route: String) {
+    navigate(route) {
+        popUpTo("dashboard")
+        launchSingleTop = true
+    }
+}
+
+@Composable
+private fun SkBottomBar(navController: NavHostController) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    NavigationBar {
+        NavItem(currentRoute, "dashboard", "Command", Icons.Outlined.SpaceDashboard, Icons.Filled.SpaceDashboard, navController)
+        NavItem(currentRoute, "dispatch", "Dispatch", Icons.Outlined.LocalShipping, Icons.Filled.LocalShipping, navController)
+        NavigationBarItem(
+            selected = currentRoute == "book",
+            onClick = { navController.navigate("book") { popUpTo("dashboard"); launchSingleTop = true } },
+            icon = {
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Filled.BuildCircle,
+                        contentDescription = "Book service",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
+            },
+            label = { Text("Book", fontWeight = FontWeight.Bold) },
+        )
+        NavItem(currentRoute, "parts", "Parts", Icons.Outlined.PrecisionManufacturing, Icons.Filled.PrecisionManufacturing, navController)
+        NavItem(currentRoute, "ledger", "Ledger", Icons.Outlined.ReceiptLong, Icons.Filled.ReceiptLong, navController)
+    }
+}
+
+@Composable
+private fun RowScope.NavItem(
+    currentRoute: String?,
+    route: String,
+    label: String,
+    outlinedIcon: ImageVector,
+    filledIcon: ImageVector,
+    navController: NavHostController,
+) {
+    val selected = currentRoute == route
+    NavigationBarItem(
+        selected = selected,
+        onClick = { navController.navTo(route) },
+        icon = {
+            Icon(
+                if (selected) filledIcon else outlinedIcon,
+                contentDescription = label,
+            )
+        },
+        label = { Text(label) },
+    )
 }
